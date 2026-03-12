@@ -17,12 +17,15 @@
     ::-webkit-scrollbar-thumb { background: #2a2215; border-radius: 2px; }
     textarea::placeholder { color: #2a2215; }
     .char-bar::-webkit-scrollbar { height: 2px; }
+    .char-btn { background: transparent; border: 1px solid #2a2215; color: #4a4030; padding: 0.25rem 0.6rem; cursor: pointer; font-size: 0.62rem; font-family: monospace; white-space: nowrap; border-radius: 1px; transition: all 0.15s; }
+    .char-btn.active { background: rgba(107,92,62,0.25); color: #c8b89a; }
+    .char-btn:hover { color: #9a8878; }
   </style>
 </head>
 <body>
   <div id="root"></div>
   <script type="text/babel">
-const { useState, useEffect, useRef } = React;
+    const { useState, useEffect, useRef } = React;
     const API_URL = "https://api.anthropic.com/v1/messages";
     const CHARACTERS = [
       { id: "general", label: "General",  short: "◈", color: "#6b5c3e" },
@@ -52,7 +55,7 @@ RULES: 1. Narrator AND voice all characters. Present tense immersive prose. 2. A
     function getSystemPrompt(charId) {
       if (charId === "general") return BASE_SYSTEM;
       const name = CHARACTERS.find(c => c.id === charId)?.label;
-      return BASE_SYSTEM + "\n\nFOCUS: Private one-on-one scene between Affan and " + name + ". Write from " + name + "'s perspective and personality. Let the scene breathe.";
+      return BASE_SYSTEM + "\n\nFOCUS: Private one-on-one scene between Affan and " + name + ". Write from " + name + "'s perspective and personality. Let the scene breathe naturally.";
     }
     const INTRO = { role: "assistant", content: `The Commonwealth is a strange kind of alive.\n\nAfter years of empty streets and hollow buildings, the sound hits you first — voices, footsteps, the distant clang of someone working metal, a kid laughing somewhere two floors up. You've been inside the walls for less than two hours and your hand still drifts to the handle of your knife every time someone passes too close. Old habit. The kind that kept you breathing for six years.\n\nRosita walks a half-step ahead of you down the corridor, one hand resting easy near her hip. She's the kind of person who carries herself like she's already assessed every room before she walks into it. You respect that.\n\n*"It's not much,"* she says, pushing open the door to the apartment with her shoulder. *"But it's real walls and a real bed, which I'm guessing you haven't had in a while."*\n\nShe steps aside to let you in first. The apartment is small but solid — a main room with a window looking out onto the inner courtyard, a kitchen with a hand-pump that actually works, a separate bedroom with a cot and a folded wool blanket.\n\nRosita leans against the doorframe, arms crossed. *"Barracks are the other option. Closer to Daryl and the others. More noise, less privacy."* A beat. *"Take your time."*` };
     function renderContent(text) {
@@ -120,10 +123,10 @@ RULES: 1. Narrator AND voice all characters. Present tense immersive prose. 2. A
       const activeCh = CHARACTERS.find(c => c.id === activeChar);
       return React.createElement('div', { style: { height: "100vh", background: "#0a0a08", display: "flex", flexDirection: "column", fontFamily: "'Georgia', serif", overflow: "hidden" } },
         React.createElement('div', { style: { position: "fixed", inset: 0, opacity: 0.035, backgroundImage: grain, pointerEvents: "none", zIndex: 0 } }),
-        React.createElement('div', { className: "char-bar", style: { borderBottom: "1px solid #1a1810", background: "rgba(10,10,8,0.98)", padding: "0.45rem 1rem", position: "relative", zIndex: 3, overflowX: "auto" } },
-          React.createElement('div', { style: { display: "flex", gap: "0.35rem", maxWidth: "960px", margin: "0 auto", alignItems: "center" } },
-            React.createElement('span', { style: { fontSize: "0.5rem", color: "#3a3020", fontFamily: "monospace", letterSpacing: "0.2em", whiteSpace: "nowrap", marginRight: "0.3rem" } }, "SCENE WITH"),
-            ...CHARACTERS.map(ch => React.createElement('button', { key: ch.id, onClick: () => setActiveChar(ch.id), style: { background: activeChar === ch.id ? "rgba(107,92,62,0.25)" : "transparent", border: "1px solid " + (activeChar === ch.id ? ch.color : "#2a2215"), color: activeChar === ch.id ? "#c8b89a" : "#4a4030", padding: "0.25rem 0.6rem", cursor: "pointer", fontSize: "0.62rem", fontFamily: "monospace", whiteSpace: "nowrap", borderRadius: "1px" } }, ch.label))
+        React.createElement('div', { className: "char-bar", style: { borderBottom: "1px solid #1a1810", background: "rgba(10,10,8,0.98)", padding: "0.45rem 1rem", position: "relative", zIndex: 3, overflowX: "auto", whiteSpace: "nowrap" } },
+          React.createElement('div', { style: { display: "inline-flex", gap: "0.35rem", alignItems: "center" } },
+            React.createElement('span', { style: { fontSize: "0.5rem", color: "#3a3020", fontFamily: "monospace", letterSpacing: "0.2em", marginRight: "0.3rem" } }, "SCENE WITH"),
+            ...CHARACTERS.map(ch => React.createElement('button', { key: ch.id, onClick: () => setActiveChar(ch.id), className: "char-btn" + (activeChar === ch.id ? " active" : ""), style: { borderColor: activeChar === ch.id ? ch.color : "#2a2215" } }, ch.label))
           )
         ),
         React.createElement('div', { style: { flex: 1, overflowY: "auto", padding: "2rem 1.5rem 2.5rem", display: "flex", flexDirection: "column", gap: "2.5rem", maxWidth: "960px", width: "100%", margin: "0 auto", position: "relative", zIndex: 1, minHeight: 0 } },
