@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0a08" />
   <title>The Walking Dead</title>
   <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -16,10 +20,25 @@
     ::-webkit-scrollbar-track { background: #0a0a08; }
     ::-webkit-scrollbar-thumb { background: #2a2215; border-radius: 2px; }
     textarea::placeholder { color: #2a2215; }
+    .char-bar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .char-bar::-webkit-scrollbar { height: 2px; }
-    .char-btn { background: transparent; border: 1px solid #2a2215; color: #4a4030; padding: 0.25rem 0.6rem; cursor: pointer; font-size: 0.62rem; font-family: monospace; white-space: nowrap; border-radius: 1px; transition: all 0.15s; }
-    .char-btn.active { background: rgba(107,92,62,0.25); color: #c8b89a; }
-    .char-btn:hover { color: #9a8878; }
+    .char-btn {
+      background: transparent;
+      border: 1px solid #3a3020;
+      color: #6b5c3e;
+      padding: 0.55rem 1rem;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-family: monospace;
+      white-space: nowrap;
+      border-radius: 4px;
+      transition: all 0.15s;
+      min-height: 38px;
+    }
+    .char-btn.active {
+      color: #c8b89a;
+      background: rgba(107,92,62,0.2);
+    }
   </style>
 </head>
 <body>
@@ -28,18 +47,18 @@
     const { useState, useEffect, useRef } = React;
     const API_URL = "https://api.anthropic.com/v1/messages";
     const CHARACTERS = [
-      { id: "general", label: "General",  short: "◈", color: "#6b5c3e" },
-      { id: "maggie",  label: "Maggie",   short: "M",  color: "#8b6b4e" },
-      { id: "daryl",   label: "Daryl",    short: "D",  color: "#5a6b4e" },
-      { id: "rosita",  label: "Rosita",   short: "R",  color: "#7a5a6e" },
-      { id: "carol",   label: "Carol",    short: "C",  color: "#6e6a4e" },
-      { id: "negan",   label: "Negan",    short: "N",  color: "#6b4e4e" },
-      { id: "aaron",   label: "Aaron",    short: "A",  color: "#4e6b6b" },
-      { id: "gabriel", label: "Gabriel",  short: "G",  color: "#5e5e7a" },
-      { id: "ezekiel", label: "Ezekiel",  short: "Ez", color: "#7a6b4e" },
-      { id: "lydia",   label: "Lydia",    short: "L",  color: "#6e4e6b" },
-      { id: "elijah",  label: "Elijah",   short: "El", color: "#4e6e5e" },
-      { id: "jerry",   label: "Jerry",    short: "J",  color: "#7a6e4e" },
+      { id: "general", label: "🌐 General", short: "◈", color: "#6b5c3e" },
+      { id: "maggie",  label: "Maggie",     short: "M",  color: "#8b6b4e" },
+      { id: "daryl",   label: "Daryl",      short: "D",  color: "#5a6b4e" },
+      { id: "rosita",  label: "Rosita",     short: "R",  color: "#7a5a6e" },
+      { id: "carol",   label: "Carol",      short: "C",  color: "#6e6a4e" },
+      { id: "negan",   label: "Negan",      short: "N",  color: "#6b4e4e" },
+      { id: "aaron",   label: "Aaron",      short: "A",  color: "#4e6b6b" },
+      { id: "gabriel", label: "Gabriel",    short: "G",  color: "#5e5e7a" },
+      { id: "ezekiel", label: "Ezekiel",    short: "Ez", color: "#7a6b4e" },
+      { id: "lydia",   label: "Lydia",      short: "L",  color: "#6e4e6b" },
+      { id: "elijah",  label: "Elijah",     short: "El", color: "#4e6e5e" },
+      { id: "jerry",   label: "Jerry",      short: "J",  color: "#7a6e4e" },
     ];
     const BASE_SYSTEM = `You are running an immersive The Walking Dead roleplay set immediately after the end of Season 11, inside the Commonwealth.
 ALIVE CHARACTERS: Maggie Rhee, Daryl Dixon, Carol Peletier, Judith Grimes, RJ Grimes, Negan Smith (reformed), Ezekiel, Aaron, Rosita Espinosa, Gabriel Stokes, Lydia, Jerry, Elijah, Marco, Hershel Rhee Jr., Luke Abrams, Connie, Kelly.
@@ -54,7 +73,7 @@ SCENE: Affan just arrived in the Commonwealth. Rosita showing him apartment vs b
 RULES: 1. Narrator AND voice all characters. Present tense immersive prose. 2. Authentic character voices. 3. Refer to Affan as you. 4. 3-5 paragraphs per response. 5. React naturally no rushing.`;
     function getSystemPrompt(charId) {
       if (charId === "general") return BASE_SYSTEM;
-      const name = CHARACTERS.find(c => c.id === charId)?.label;
+      const name = CHARACTERS.find(c => c.id === charId)?.label.replace(/🌐 /,"");
       return BASE_SYSTEM + "\n\nFOCUS: Private one-on-one scene between Affan and " + name + ". Write from " + name + "'s perspective and personality. Let the scene breathe naturally.";
     }
     const INTRO = { role: "assistant", content: `The Commonwealth is a strange kind of alive.\n\nAfter years of empty streets and hollow buildings, the sound hits you first — voices, footsteps, the distant clang of someone working metal, a kid laughing somewhere two floors up. You've been inside the walls for less than two hours and your hand still drifts to the handle of your knife every time someone passes too close. Old habit. The kind that kept you breathing for six years.\n\nRosita walks a half-step ahead of you down the corridor, one hand resting easy near her hip. She's the kind of person who carries herself like she's already assessed every room before she walks into it. You respect that.\n\n*"It's not much,"* she says, pushing open the door to the apartment with her shoulder. *"But it's real walls and a real bed, which I'm guessing you haven't had in a while."*\n\nShe steps aside to let you in first. The apartment is small but solid — a main room with a window looking out onto the inner courtyard, a kitchen with a hand-pump that actually works, a separate bedroom with a cot and a folded wool blanket.\n\nRosita leans against the doorframe, arms crossed. *"Barracks are the other option. Closer to Daryl and the others. More noise, less privacy."* A beat. *"Take your time."*` };
@@ -111,8 +130,8 @@ RULES: 1. Narrator AND voice all characters. Present tense immersive prose. 2. A
             React.createElement('div', { style: { width: "60px", height: "1px", background: "linear-gradient(to right, transparent, #6b5c3e, transparent)", margin: "1rem auto" } }),
             React.createElement('p', { style: { color: "#4a4030", fontSize: "0.78rem", lineHeight: 1.8, fontStyle: "italic", marginBottom: "2.5rem", fontFamily: "monospace" } }, "You passed the three questions.", React.createElement('br'), "Now figure out where you belong."),
             React.createElement('div', { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" } },
-              React.createElement('button', { onClick: () => { setMessages([INTRO]); setScreen("game"); }, style: { background: "transparent", border: "1px solid #6b5c3e", color: "#c8b89a", padding: "0.8rem 2rem", fontSize: "0.75rem", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", fontFamily: "monospace", width: "220px" } }, "New Story"),
-              React.createElement('button', { onClick: () => fileRef.current.click(), style: { background: "transparent", border: "1px solid #3a3020", color: "#6b5c3e", padding: "0.8rem 2rem", fontSize: "0.75rem", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", fontFamily: "monospace", width: "220px" } }, "Load Save"),
+              React.createElement('button', { onClick: () => { setMessages([INTRO]); setScreen("game"); }, style: { background: "transparent", border: "1px solid #6b5c3e", color: "#c8b89a", padding: "0.8rem 2rem", fontSize: "0.85rem", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", fontFamily: "monospace", width: "240px" } }, "New Story"),
+              React.createElement('button', { onClick: () => fileRef.current.click(), style: { background: "transparent", border: "1px solid #3a3020", color: "#6b5c3e", padding: "0.8rem 2rem", fontSize: "0.85rem", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", fontFamily: "monospace", width: "240px" } }, "Load Save"),
               React.createElement('input', { ref: fileRef, type: "file", accept: ".json", onChange: handleFileLoad, style: { display: "none" } }),
               loadError && React.createElement('p', { style: { color: "#6b3e3e", fontSize: "0.7rem", fontFamily: "monospace" } }, loadError)
             ),
@@ -123,42 +142,45 @@ RULES: 1. Narrator AND voice all characters. Present tense immersive prose. 2. A
       const activeCh = CHARACTERS.find(c => c.id === activeChar);
       return React.createElement('div', { style: { height: "100vh", background: "#0a0a08", display: "flex", flexDirection: "column", fontFamily: "'Georgia', serif", overflow: "hidden" } },
         React.createElement('div', { style: { position: "fixed", inset: 0, opacity: 0.035, backgroundImage: grain, pointerEvents: "none", zIndex: 0 } }),
-        React.createElement('div', { className: "char-bar", style: { borderBottom: "1px solid #1a1810", background: "rgba(10,10,8,0.98)", padding: "0.45rem 1rem", position: "relative", zIndex: 3, overflowX: "auto", whiteSpace: "nowrap" } },
-          React.createElement('div', { style: { display: "inline-flex", gap: "0.35rem", alignItems: "center" } },
-            React.createElement('span', { style: { fontSize: "0.5rem", color: "#3a3020", fontFamily: "monospace", letterSpacing: "0.2em", marginRight: "0.3rem" } }, "SCENE WITH"),
-            ...CHARACTERS.map(ch => React.createElement('button', { key: ch.id, onClick: () => setActiveChar(ch.id), className: "char-btn" + (activeChar === ch.id ? " active" : ""), style: { borderColor: activeChar === ch.id ? ch.color : "#2a2215" } }, ch.label))
+        React.createElement('div', { className: "char-bar", style: { borderBottom: "1px solid #2a2215", background: "#0f0e09", padding: "0.6rem 1rem", position: "relative", zIndex: 3 } },
+          React.createElement('div', { style: { display: "flex", gap: "0.5rem", alignItems: "center", width: "max-content" } },
+            ...CHARACTERS.map(ch => React.createElement('button', {
+              key: ch.id,
+              onClick: () => setActiveChar(ch.id),
+              className: "char-btn" + (activeChar === ch.id ? " active" : ""),
+              style: { borderColor: activeChar === ch.id ? ch.color : "#3a3020" }
+            }, ch.label))
           )
         ),
-        React.createElement('div', { style: { flex: 1, overflowY: "auto", padding: "2rem 1.5rem 2.5rem", display: "flex", flexDirection: "column", gap: "2.5rem", maxWidth: "960px", width: "100%", margin: "0 auto", position: "relative", zIndex: 1, minHeight: 0 } },
+        React.createElement('div', { style: { flex: 1, overflowY: "auto", padding: "1.5rem 1rem 2rem", display: "flex", flexDirection: "column", gap: "2rem", maxWidth: "960px", width: "100%", margin: "0 auto", position: "relative", zIndex: 1, minHeight: 0 } },
           ...messages.map((msg, i) => {
             const ch = CHARACTERS.find(c => c.id === (msg.char || "general")) || CHARACTERS[0];
             return React.createElement('div', { key: i, style: { display: "flex", flexDirection: msg.role === "user" ? "row-reverse" : "row", gap: "0.75rem", alignItems: "flex-start" } },
-              msg.role === "assistant" && React.createElement('div', { style: { width: "28px", height: "28px", borderRadius: "50%", background: "#1a1510", border: "1px solid " + ch.color + "44", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.6rem", flexShrink: 0, marginTop: "2px", color: ch.color, fontFamily: "monospace" } }, ch.short),
-              React.createElement('div', { style: { maxWidth: "92%", background: msg.role === "user" ? "rgba(107,92,62,0.08)" : "rgba(18,16,10,0.9)", border: msg.role === "user" ? "1px solid #3a3020" : "1px solid #1a1810", borderRadius: "2px", padding: "1.1rem 1.3rem" } },
-                msg.role === "user" && React.createElement('div', { style: { fontSize: "0.52rem", letterSpacing: "0.25em", color: "#5a5040", fontFamily: "monospace", marginBottom: "0.5rem", textAlign: "right" } }, "AFFAN"),
-                msg.role === "assistant" && msg.char && msg.char !== "general" && React.createElement('div', { style: { fontSize: "0.52rem", letterSpacing: "0.2em", color: ch.color + "99", fontFamily: "monospace", marginBottom: "0.5rem" } }, ch.label.toUpperCase()),
-                React.createElement('div', { style: { color: msg.role === "user" ? "#a89878" : "#9a8c78", lineHeight: 1.9, fontSize: "0.95rem" } }, renderContent(msg.content))
+              msg.role === "assistant" && React.createElement('div', { style: { width: "30px", height: "30px", borderRadius: "50%", background: "#1a1510", border: "1px solid " + ch.color + "66", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.65rem", flexShrink: 0, marginTop: "2px", color: ch.color, fontFamily: "monospace" } }, ch.short),
+              React.createElement('div', { style: { maxWidth: "92%", background: msg.role === "user" ? "rgba(107,92,62,0.08)" : "rgba(18,16,10,0.9)", border: msg.role === "user" ? "1px solid #3a3020" : "1px solid #1a1810", borderRadius: "2px", padding: "1rem 1.2rem" } },
+                msg.role === "user" && React.createElement('div', { style: { fontSize: "0.55rem", letterSpacing: "0.25em", color: "#5a5040", fontFamily: "monospace", marginBottom: "0.5rem", textAlign: "right" } }, "AFFAN"),
+                msg.role === "assistant" && msg.char && msg.char !== "general" && React.createElement('div', { style: { fontSize: "0.55rem", letterSpacing: "0.2em", color: ch.color + "99", fontFamily: "monospace", marginBottom: "0.5rem" } }, ch.label.replace(/🌐 /,"").toUpperCase()),
+                React.createElement('div', { style: { color: msg.role === "user" ? "#a89878" : "#9a8c78", lineHeight: 1.85, fontSize: "1rem" } }, renderContent(msg.content))
               )
             );
           }),
           loading && React.createElement('div', { style: { display: "flex", gap: "0.75rem", alignItems: "flex-start" } },
-            React.createElement('div', { style: { width: "28px", height: "28px", borderRadius: "50%", background: "#1a1510", border: "1px solid " + activeCh.color + "44", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.6rem", flexShrink: 0, color: activeCh.color, fontFamily: "monospace" } }, activeCh.short),
-            React.createElement('div', { style: { background: "rgba(18,16,10,0.9)", border: "1px solid #1a1810", borderRadius: "2px", padding: "1rem 1.3rem", display: "flex", gap: "5px", alignItems: "center" } },
-              ...[0,1,2].map(d => React.createElement('div', { key: d, style: { width: "5px", height: "5px", borderRadius: "50%", background: "#4a4030", animation: "pulse 1.2s ease-in-out " + (d*0.2) + "s infinite" } }))
+            React.createElement('div', { style: { width: "30px", height: "30px", borderRadius: "50%", background: "#1a1510", border: "1px solid " + activeCh.color + "66", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.65rem", flexShrink: 0, color: activeCh.color, fontFamily: "monospace" } }, activeCh.short),
+            React.createElement('div', { style: { background: "rgba(18,16,10,0.9)", border: "1px solid #1a1810", borderRadius: "2px", padding: "1rem 1.2rem", display: "flex", gap: "5px", alignItems: "center" } },
+              ...[0,1,2].map(d => React.createElement('div', { key: d, style: { width: "6px", height: "6px", borderRadius: "50%", background: "#4a4030", animation: "pulse 1.2s ease-in-out " + (d*0.2) + "s infinite" } }))
             )
           ),
           React.createElement('div', { ref: bottomRef })
         ),
         React.createElement('div', { style: { borderTop: "1px solid #1a1810", background: "rgba(10,10,8,0.97)", padding: "0.6rem 1rem 0.5rem", position: "relative", zIndex: 2 } },
-          React.createElement('div', { style: { maxWidth: "960px", margin: "0 auto", display: "flex", gap: "0.6rem", alignItems: "flex-end" } },
-            React.createElement('textarea', { value: input, onChange: e => setInput(e.target.value), onKeyDown: handleKey, placeholder: activeChar === "general" ? "What do you say or do..." : "Talk to " + activeCh.label + "...", rows: 3, style: { flex: 1, background: "#0f0e09", border: "1px solid #2a2215", color: "#a89878", padding: "0.7rem 0.8rem", fontSize: "0.9rem", lineHeight: 1.6, resize: "none", outline: "none", fontFamily: "'Georgia', serif", width: "100%" }, onFocus: e => e.target.style.borderColor = activeCh.color, onBlur: e => e.target.style.borderColor = "#2a2215" }),
+          React.createElement('div', { style: { display: "flex", gap: "0.6rem", alignItems: "flex-end" } },
+            React.createElement('textarea', { value: input, onChange: e => setInput(e.target.value), onKeyDown: handleKey, placeholder: activeChar === "general" ? "What do you say or do..." : "Talk to " + activeCh.label.replace(/🌐 /,"") + "...", rows: 3, style: { flex: 1, background: "#0f0e09", border: "1px solid #2a2215", color: "#a89878", padding: "0.7rem 0.8rem", fontSize: "1rem", lineHeight: 1.6, resize: "none", outline: "none", fontFamily: "'Georgia', serif", width: "100%" }, onFocus: e => e.target.style.borderColor = activeCh.color, onBlur: e => e.target.style.borderColor = "#2a2215" }),
             React.createElement('div', { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } },
-              React.createElement('button', { onClick: sendMessage, disabled: loading || !input.trim(), style: { background: loading || !input.trim() ? "transparent" : "rgba(107,92,62,0.15)", border: "1px solid", borderColor: loading || !input.trim() ? "#2a2215" : "#6b5c3e", color: loading || !input.trim() ? "#3a3020" : "#c8b89a", padding: "0.5rem 1rem", cursor: loading || !input.trim() ? "not-allowed" : "pointer", fontSize: "0.65rem", letterSpacing: "0.2em", fontFamily: "monospace", whiteSpace: "nowrap" } }, "SEND ↵"),
-              React.createElement('button', { onClick: saveSession, style: { background: "transparent", border: "1px solid #2a2215", color: "#3a3020", padding: "0.5rem 1rem", cursor: "pointer", fontSize: "0.6rem", letterSpacing: "0.15em", fontFamily: "monospace", whiteSpace: "nowrap" } }, "↓ SAVE"),
-              React.createElement('button', { onClick: () => setScreen("title"), style: { background: "transparent", border: "1px solid #2a2215", color: "#3a3020", padding: "0.5rem 1rem", cursor: "pointer", fontSize: "0.6rem", letterSpacing: "0.15em", fontFamily: "monospace" } }, "MENU")
+              React.createElement('button', { onClick: sendMessage, disabled: loading || !input.trim(), style: { background: loading || !input.trim() ? "transparent" : "rgba(107,92,62,0.15)", border: "1px solid", borderColor: loading || !input.trim() ? "#2a2215" : "#6b5c3e", color: loading || !input.trim() ? "#3a3020" : "#c8b89a", padding: "0.6rem 1rem", cursor: loading || !input.trim() ? "not-allowed" : "pointer", fontSize: "0.75rem", letterSpacing: "0.15em", fontFamily: "monospace", whiteSpace: "nowrap" } }, "SEND"),
+              React.createElement('button', { onClick: saveSession, style: { background: "transparent", border: "1px solid #2a2215", color: "#3a3020", padding: "0.6rem 1rem", cursor: "pointer", fontSize: "0.75rem", fontFamily: "monospace", whiteSpace: "nowrap" } }, "SAVE"),
+              React.createElement('button', { onClick: () => setScreen("title"), style: { background: "transparent", border: "1px solid #2a2215", color: "#3a3020", padding: "0.6rem 1rem", cursor: "pointer", fontSize: "0.75rem", fontFamily: "monospace" } }, "MENU")
             )
-          ),
-          React.createElement('div', { style: { maxWidth: "960px", margin: "0.3rem auto 0", fontSize: "0.52rem", color: "#2a2215", fontFamily: "monospace" } }, "Enter to send · Shift+Enter for new line · ↓ SAVE downloads progress")
+          )
         )
       );
     }
