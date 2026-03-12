@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Walking Dead</title>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; }
+    body { background: #0a0a08; overflow: hidden; }
+    @keyframes pulse { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a08; }
+    ::-webkit-scrollbar-thumb { background: #2a2215; border-radius: 2px; }
+    textarea::placeholder { color: #2a2215; }
+    .char-bar::-webkit-scrollbar { height: 2px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useEffect, useRef } = React;
+    const API_URL = "https://api.anthropic.com/v1/messages";
+    const CHARACTERS = [
+      { id: "general", label: "General",  short: "◈", color: "#6b5c3e" },
+      { id: "maggie",  label: "Maggie",   short: "M",  color: "#8b6b4e" },
+      { id: "daryl",   label: "Daryl",    short: "D",  color: "#5a6b4e" },
+      { id: "rosita",  label: "Rosita",   short: "R",  color: "#7a5a6e" },
+      { id: "carol",   label: "Carol",    short: "C",  color: "#6e6a4e" },
+      { id: "negan",   label: "Negan",    short: "N",  color: "#6b4e4e" },
+      { id: "aaron",   label: "Aaron",    short: "A",  color: "#4e6b6b" },
+      { id: "gabriel", label: "Gabriel",  short: "G",  color: "#5e5e7a" },
+      { id: "ezekiel", label: "Ezekiel",  short: "Ez", color: "#7a6b4e" },
+      { id: "lydia",   label: "Lydia",    short: "L",  color: "#6e4e6b" },
+      { id: "elijah",  label: "Elijah",   short: "El", color: "#4e6e5e" },
+      { id: "jerry",   label: "Jerry",    short: "J",  color: "#7a6e4e" },
+    ];
+    const BASE_SYSTEM = `You are running an immersive The Walking Dead roleplay set immediately after the end of Season 11, inside the Commonwealth.
+ALIVE CHARACTERS: Maggie Rhee, Daryl Dixon, Carol Peletier, Judith Grimes, RJ Grimes, Negan Smith (reformed), Ezekiel, Aaron, Rosita Espinosa, Gabriel Stokes, Lydia, Jerry, Elijah, Marco, Hershel Rhee Jr., Luke Abrams, Connie, Kelly.
+ESTABLISHED BACKSTORY (treat as fact):
+- Affan is a lone survivor found by Maggie, Daryl, and Elijah on a supply run in a hardware store.
+- He had dual knives drawn defensively. He answered Rick's three questions honestly.
+- He has been alone since age 16, parents killed early in the outbreak. His mother was Asian.
+- Maggie decided to take him in. The group accepted him.
+- Affan is now inside the Commonwealth as a new unofficial member of the group.
+AFFAN: Name: Affan. Age: 22. Build: Lean, athletic. Visible scars. Weapons: 2 combat knives, 2 Glocks, 2 Uzis. Personality: Calm, grounded, quietly observant. Reluctant-leader energy.
+SCENE: Affan just arrived in the Commonwealth. Rosita showing him apartment vs barracks.
+RULES: 1. Narrator AND voice all characters. Present tense immersive prose. 2. Authentic character voices. 3. Refer to Affan as you. 4. 3-5 paragraphs per response. 5. React naturally no rushing.`;
+    function getSystemPrompt(charId) {
+      if (charId === "general") return BASE_SYSTEM;
+      const name = CHARACTERS.find(c => c.id === charId)?.label;
+      return BASE_SYSTEM + "\n\nFOCUS: Private one-on-one scene between Affan and " + name + ". Write from " + name + "'s perspective and personality. Let the scene breathe.";
+    }
+    const INTRO = { role: "assistant", content: `The Commonwealth is a strange kind of alive.\n\nAfter years of empty streets and hollow buildings, the sound hits you first — voices, footsteps, the distant clang of someone working metal, a kid laughing somewhere two floors up. You've been inside the walls for less than two hours and your hand still drifts to the handle of your knife every time someone passes too close. Old habit. The kind that kept you breathing for six years.\n\nRosita walks a half-step ahead of you down the corridor, one hand resting easy near her hip. She's the kind of person who carries herself like she's already assessed every room before she walks into it. You respect that.\n\n*"It's not much,"* she says, pushing open the door to the apartment with her shoulder. *"But it's real walls and a real bed, which I'm guessing you haven't had in a while."*\n\nShe steps aside to let you in first. The apartment is small but solid — a main room with a window looking out onto the inner courtyard, a kitchen with a hand-pump that actually works, a separate bedroom with a cot and a folded wool blanket.\n\nRosita leans against the doorframe, arms crossed. *"Barracks are the other option. Closer to Daryl and the others. More noise, less privacy."* A beat. *"Take your time."*` };
+    function renderContent(text) {
+      const lines = text.split('\n');
+      return lines.map((line, li) => {
+        const parts = line.split(/(\*[^*]+\*)/g);
+        return React.createElement('span', { key: li },
+          ...parts.map((part, pi) =>
+            part.startsWith('*') && part.endsWith('*')
+              ? React.createElement('em', { key: pi, style: { color: "#c8b89a", fontStyle: "italic" } }, part.slice(1, -1))
+              : React.createElement('span', { key: pi }, part)
+          ),
+          li < lines.length - 1 ? React.createElement('br') : null
+        );
+      });
+    }
+    function App() {
+      const [messages, setMessages] = useState([INTRO]);
+      const [input, setInput] = useState("");
+      const [loading, setLoading] = useState(false);
+      const [screen, setScreen] = useState("title");
+      const [activeChar, setActiveChar] = useState("general");
+      const [loadError, setLoadError] = useState("");
+      const bottomRef = useRef(null);
+      const fileRef = useRef(null);
+      useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading]);
+      const sendMessage = async () => {
+        const trimmed = input.trim();
+        if (!trimmed || loading) return;
+        const userMsg = { role: "user", content: trimmed };
+        const next = [...messages, userMsg];
+        setMessages(next); setInput(""); setLoading(true);
+        try {
+          const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system: getSystemPrompt(activeChar), messages: next.map(m => ({ role: m.role, content: m.content })) }) });
+          const data = await res.json();
+          const reply = data.content?.map(b => b.text || "").join("") || "...";
+          setMessages(prev => [...prev, { role: "assistant", content: reply, char: activeChar }]);
+        } catch(e) { setMessages(prev => [...prev, { role: "assistant", content: "*Static. Something went wrong.*", char: activeChar }]); }
+        setLoading(false);
+      };
+      const handleKey = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } };
+      const saveSession = () => { const dataUri = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(messages, null, 2)); const a = document.createElement("a"); a.setAttribute("href", dataUri); a.setAttribute("download", "twd-save.json"); document.body.appendChild(a); a.click(); document.body.removeChild(a); };
+      const handleFileLoad = (e) => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed) && parsed.length > 0) { setMessages(parsed); setScreen("game"); setLoadError(""); } else { setLoadError("Invalid save file."); } } catch { setLoadError("Could not read file."); } }; reader.readAsText(file); };
+      const grain = `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+      if (screen === "title") {
+        return React.createElement('div', { style: { minHeight: "100vh", background: "#0a0a08", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'Georgia', serif", padding: "2rem", position: "relative", overflow: "hidden" } },
+          React.createElement('div', { style: { position: "fixed", inset: 0, opacity: 0.04, backgroundImage: grain, pointerEvents: "none" } }),
+          React.createElement('div', { style: { position: "fixed", inset: 0, background: "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%)", pointerEvents: "none" } }),
+          React.createElement('div', { style: { position: "relative", zIndex: 1, textAlign: "center", maxWidth: "560px" } },
+            React.createElement('div', { style: { fontSize: "3rem", marginBottom: "1.5rem", filter: "grayscale(1) brightness(0.5)" } }, "🔪"),
+            React.createElement('div', { style: { fontSize: "0.6rem", letterSpacing: "0.4em", color: "#6b5c3e", textTransform: "uppercase", marginBottom: "0.8rem", fontFamily: "monospace" } }, "The Commonwealth · Post-Season 11"),
+            React.createElement('h1', { style: { fontSize: "clamp(2rem, 6vw, 3.2rem)", color: "#c8b89a", margin: "0 0 0.2rem", fontWeight: "normal", lineHeight: 1.1 } }, "THE WALKING DEAD"),
+            React.createElement('div', { style: { width: "60px", height: "1px", background: "linear-gradient(to right, transparent, #6b5c3e, transparent)", margin: "1rem auto" } }),
+            React.createElement('p', { style: { color: "#4a4030", fontSize: "0.78rem", lineHeight: 1.8, fontStyle: "italic", marginBottom: "2.5rem", fontFamily: "monospace" } }, "You passed the three questions.", React.createElement('br'), "Now figure out where you belong."),
+            React.createElement('div', { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem" } },
+              React.createElement('button', { onClick: () => { setMessages([INTRO]); setScreen("game"); }, style: { background: "transparent", border: "1px solid #6b5c3e", color: "#c8b89a", padding: "0.8rem 2rem", fontSize: "0.75rem", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", fontFamily: "monospace", width: "220px" } }, "New Story"),
+              React.createElement('button', { onClick: () => fileRef.current.click(), style: { background: "transparent", border: "1px solid #3a3020", color: "#6b5c3e", padding: "0.8rem 2rem", fontSize: "0.75rem", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", fontFamily: "monospace", width: "220px" } }, "Load Save"),
+              React.createElement('input', { ref: fileRef, type: "file", accept: ".json", onChange: handleFileLoad, style: { display: "none" } }),
+              loadError && React.createElement('p', { style: { color: "#6b3e3e", fontSize: "0.7rem", fontFamily: "monospace" } }, loadError)
+            ),
+            React.createElement('p', { style: { color: "#2a2215", fontSize: "0.58rem", fontFamily: "monospace", marginTop: "2rem" } }, "Use ↓ SAVE in-game to download your progress")
+          )
+        );
+      }
+      const activeCh = CHARACTERS.find(c => c.id === activeChar);
+      return React.createElement('div', { style: { height: "100vh", background: "#0a0a08", display: "flex", flexDirection: "column", fontFamily: "'Georgia', serif", overflow: "hidden" } },
+        React.createElement('div', { style: { position: "fixed", inset: 0, opacity: 0.035, backgroundImage: grain, pointerEvents: "none", zIndex: 0 } }),
+        React.createElement('div', { className: "char-bar", style: { borderBottom: "1px solid #1a1810", background: "rgba(10,10,8,0.98)", padding: "0.45rem 1rem", position: "relative", zIndex: 3, overflowX: "auto" } },
+          React.createElement('div', { style: { display: "flex", gap: "0.35rem", maxWidth: "960px", margin: "0 auto", alignItems: "center" } },
+            React.createElement('span', { style: { fontSize: "0.5rem", color: "#3a3020", fontFamily: "monospace", letterSpacing: "0.2em", whiteSpace: "nowrap", marginRight: "0.3rem" } }, "SCENE WITH"),
+            ...CHARACTERS.map(ch => React.createElement('button', { key: ch.id, onClick: () => setActiveChar(ch.id), style: { background: activeChar === ch.id ? "rgba(107,92,62,0.25)" : "transparent", border: "1px solid " + (activeChar === ch.id ? ch.color : "#2a2215"), color: activeChar === ch.id ? "#c8b89a" : "#4a4030", padding: "0.25rem 0.6rem", cursor: "pointer", fontSize: "0.62rem", fontFamily: "monospace", whiteSpace: "nowrap", borderRadius: "1px" } }, ch.label))
+          )
+        ),
+        React.createElement('div', { style: { flex: 1, overflowY: "auto", padding: "2rem 1.5rem 2.5rem", display: "flex", flexDirection: "column", gap: "2.5rem", maxWidth: "960px", width: "100%", margin: "0 auto", position: "relative", zIndex: 1, minHeight: 0 } },
+          ...messages.map((msg, i) => {
+            const ch = CHARACTERS.find(c => c.id === (msg.char || "general")) || CHARACTERS[0];
+            return React.createElement('div', { key: i, style: { display: "flex", flexDirection: msg.role === "user" ? "row-reverse" : "row", gap: "0.75rem", alignItems: "flex-start" } },
+              msg.role === "assistant" && React.createElement('div', { style: { width: "28px", height: "28px", borderRadius: "50%", background: "#1a1510", border: "1px solid " + ch.color + "44", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.6rem", flexShrink: 0, marginTop: "2px", color: ch.color, fontFamily: "monospace" } }, ch.short),
+              React.createElement('div', { style: { maxWidth: "92%", background: msg.role === "user" ? "rgba(107,92,62,0.08)" : "rgba(18,16,10,0.9)", border: msg.role === "user" ? "1px solid #3a3020" : "1px solid #1a1810", borderRadius: "2px", padding: "1.1rem 1.3rem" } },
+                msg.role === "user" && React.createElement('div', { style: { fontSize: "0.52rem", letterSpacing: "0.25em", color: "#5a5040", fontFamily: "monospace", marginBottom: "0.5rem", textAlign: "right" } }, "AFFAN"),
+                msg.role === "assistant" && msg.char && msg.char !== "general" && React.createElement('div', { style: { fontSize: "0.52rem", letterSpacing: "0.2em", color: ch.color + "99", fontFamily: "monospace", marginBottom: "0.5rem" } }, ch.label.toUpperCase()),
+                React.createElement('div', { style: { color: msg.role === "user" ? "#a89878" : "#9a8c78", lineHeight: 1.9, fontSize: "0.95rem" } }, renderContent(msg.content))
+              )
+            );
+          }),
+          loading && React.createElement('div', { style: { display: "flex", gap: "0.75rem", alignItems: "flex-start" } },
+            React.createElement('div', { style: { width: "28px", height: "28px", borderRadius: "50%", background: "#1a1510", border: "1px solid " + activeCh.color + "44", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.6rem", flexShrink: 0, color: activeCh.color, fontFamily: "monospace" } }, activeCh.short),
+            React.createElement('div', { style: { background: "rgba(18,16,10,0.9)", border: "1px solid #1a1810", borderRadius: "2px", padding: "1rem 1.3rem", display: "flex", gap: "5px", alignItems: "center" } },
+              ...[0,1,2].map(d => React.createElement('div', { key: d, style: { width: "5px", height: "5px", borderRadius: "50%", background: "#4a4030", animation: "pulse 1.2s ease-in-out " + (d*0.2) + "s infinite" } }))
+            )
+          ),
+          React.createElement('div', { ref: bottomRef })
+        ),
+        React.createElement('div', { style: { borderTop: "1px solid #1a1810", background: "rgba(10,10,8,0.97)", padding: "0.6rem 1rem 0.5rem", position: "relative", zIndex: 2 } },
+          React.createElement('div', { style: { maxWidth: "960px", margin: "0 auto", display: "flex", gap: "0.6rem", alignItems: "flex-end" } },
+            React.createElement('textarea', { value: input, onChange: e => setInput(e.target.value), onKeyDown: handleKey, placeholder: activeChar === "general" ? "What do you say or do..." : "Talk to " + activeCh.label + "...", rows: 3, style: { flex: 1, background: "#0f0e09", border: "1px solid #2a2215", color: "#a89878", padding: "0.7rem 0.8rem", fontSize: "0.9rem", lineHeight: 1.6, resize: "none", outline: "none", fontFamily: "'Georgia', serif", width: "100%" }, onFocus: e => e.target.style.borderColor = activeCh.color, onBlur: e => e.target.style.borderColor = "#2a2215" }),
+            React.createElement('div', { style: { display: "flex", flexDirection: "column", gap: "0.4rem" } },
+              React.createElement('button', { onClick: sendMessage, disabled: loading || !input.trim(), style: { background: loading || !input.trim() ? "transparent" : "rgba(107,92,62,0.15)", border: "1px solid", borderColor: loading || !input.trim() ? "#2a2215" : "#6b5c3e", color: loading || !input.trim() ? "#3a3020" : "#c8b89a", padding: "0.5rem 1rem", cursor: loading || !input.trim() ? "not-allowed" : "pointer", fontSize: "0.65rem", letterSpacing: "0.2em", fontFamily: "monospace", whiteSpace: "nowrap" } }, "SEND ↵"),
+              React.createElement('button', { onClick: saveSession, style: { background: "transparent", border: "1px solid #2a2215", color: "#3a3020", padding: "0.5rem 1rem", cursor: "pointer", fontSize: "0.6rem", letterSpacing: "0.15em", fontFamily: "monospace", whiteSpace: "nowrap" } }, "↓ SAVE"),
+              React.createElement('button', { onClick: () => setScreen("title"), style: { background: "transparent", border: "1px solid #2a2215", color: "#3a3020", padding: "0.5rem 1rem", cursor: "pointer", fontSize: "0.6rem", letterSpacing: "0.15em", fontFamily: "monospace" } }, "MENU")
+            )
+          ),
+          React.createElement('div', { style: { maxWidth: "960px", margin: "0.3rem auto 0", fontSize: "0.52rem", color: "#2a2215", fontFamily: "monospace" } }, "Enter to send · Shift+Enter for new line · ↓ SAVE downloads progress")
+        )
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>
