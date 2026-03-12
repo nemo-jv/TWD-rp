@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0a0a08" />
   <title>The Walking Dead</title>
   <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -19,58 +18,17 @@
     ::-webkit-scrollbar { width: 3px; }
     ::-webkit-scrollbar-track { background: #0a0a08; }
     ::-webkit-scrollbar-thumb { background: #2a2215; border-radius: 2px; }
-    textarea::placeholder { color: #2a2215; }
-    #app {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-    }
-    #charbar {
-      flex-shrink: 0;
-      background: #0f0e09;
-      border-bottom: 1px solid #2a2215;
-      padding: 8px 10px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      white-space: nowrap;
-    }
+    textarea::placeholder { color: #3a3020; }
+    #app { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
+    #charbar { flex-shrink: 0; background: #0f0e09; border-bottom: 2px solid #2a2215; padding: 10px 12px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; white-space: nowrap; }
     #charbar::-webkit-scrollbar { height: 2px; }
-    .cbtn {
-      display: inline-block;
-      background: transparent;
-      border: 1px solid #3a3020;
-      color: #6b5c3e;
-      padding: 8px 14px;
-      margin-right: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      font-family: monospace;
-      border-radius: 4px;
-      white-space: nowrap;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .cbtn { display: inline-block; background: transparent; border: 1px solid #3a3020; color: #6b5c3e; padding: 9px 16px; margin-right: 7px; cursor: pointer; font-size: 14px; font-family: monospace; border-radius: 4px; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: all 0.15s; }
     .cbtn.active { color: #c8b89a; background: rgba(107,92,62,0.2); }
-    #story {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 12px 20px;
-    }
-    #inputbar {
-      flex-shrink: 0;
-      background: rgba(10,10,8,0.98);
-      border-top: 1px solid #1a1810;
-      padding: 8px 10px;
-    }
+    #story { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 16px 12px 20px; }
+    #inputbar { flex-shrink: 0; background: rgba(10,10,8,0.98); border-top: 1px solid #1a1810; padding: 8px 10px; }
     .msg-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 24px; }
     .msg-row.user { flex-direction: row-reverse; }
-    .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1a1510; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 2px; font-family: monospace; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #1a1510; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 2px; font-family: monospace; }
     .bubble { max-width: 88%; background: rgba(18,16,10,0.9); border: 1px solid #1a1810; border-radius: 2px; padding: 12px 14px; }
     .bubble.user { background: rgba(107,92,62,0.08); border-color: #3a3020; }
     .bubble-label { font-size: 10px; letter-spacing: 0.2em; font-family: monospace; margin-bottom: 6px; }
@@ -78,10 +36,13 @@
     .bubble.user .bubble-text { color: #a89878; }
     .bubble-text em { color: #c8b89a; font-style: italic; }
     .row-btns { display: flex; flex-direction: column; gap: 6px; }
-    .ibtn { background: transparent; border: 1px solid #2a2215; color: #3a3020; padding: 10px 14px; cursor: pointer; font-size: 12px; font-family: monospace; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .ibtn { background: transparent; border: 1px solid #2a2215; color: #4a4030; padding: 10px 14px; cursor: pointer; font-size: 13px; font-family: monospace; white-space: nowrap; -webkit-tap-highlight-color: transparent; border-radius: 2px; }
     .ibtn.send { border-color: #6b5c3e; color: #c8b89a; background: rgba(107,92,62,0.15); }
     .ibtn.send:disabled { border-color: #2a2215; color: #3a3020; background: transparent; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: #4a4030; display: inline-block; }
+    #title { position: fixed; inset: 0; background: #0a0a08; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 2rem; }
+    .tbtn { background: transparent; border: 1px solid #6b5c3e; color: #c8b89a; padding: 14px 0; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; font-family: monospace; width: 260px; margin-bottom: 12px; -webkit-tap-highlight-color: transparent; border-radius: 2px; }
+    .tbtn.sec { border-color: #3a3020; color: #6b5c3e; }
   </style>
 </head>
 <body>
@@ -133,6 +94,8 @@ RULES: Narrator AND voice all characters. Present tense immersive prose. Refer t
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const [char, setChar] = useState("general");
+    const [screen, setScreen] = useState("title");
+    const [loadErr, setLoadErr] = useState("");
     const bottomRef = useRef(null);
     const fileRef = useRef(null);
     const activeCh = CHARS.find(c => c.id === char);
@@ -160,21 +123,32 @@ RULES: Narrator AND voice all characters. Present tense immersive prose. Refer t
     const load = (e) => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = (ev) => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p) && p.length) setMsgs(p); } catch {} };
+      r.onload = (ev) => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p) && p.length) { setMsgs(p); setScreen("game"); setLoadErr(""); } else setLoadErr("Invalid file."); } catch { setLoadErr("Could not read file."); } };
       r.readAsText(f);
     };
+    if (screen === "title") return React.createElement('div', { id: "title" },
+      React.createElement('div', { style: { fontSize: "3rem", marginBottom: "1.2rem", filter: "grayscale(1) brightness(0.45)" } }, "🔪"),
+      React.createElement('div', { style: { fontSize: "11px", letterSpacing: "0.4em", color: "#6b5c3e", textTransform: "uppercase", marginBottom: "0.8rem", fontFamily: "monospace" } }, "The Commonwealth · Post-Season 11"),
+      React.createElement('h1', { style: { fontSize: "2.6rem", color: "#c8b89a", fontWeight: "normal", lineHeight: 1.1, marginBottom: "0.5rem" } }, "THE WALKING DEAD"),
+      React.createElement('div', { style: { width: "60px", height: "1px", background: "linear-gradient(to right, transparent, #6b5c3e, transparent)", margin: "1rem auto 1.5rem" } }),
+      React.createElement('p', { style: { color: "#4a4030", fontSize: "13px", lineHeight: 1.8, fontStyle: "italic", marginBottom: "2.5rem", fontFamily: "monospace", textAlign: "center" } }, "You passed the three questions.", React.createElement('br'), "Now figure out where you belong."),
+      React.createElement('button', { className: "tbtn", onClick: () => { setMsgs([INTRO]); setScreen("game"); } }, "New Story"),
+      React.createElement('button', { className: "tbtn sec", onClick: () => fileRef.current.click() }, "Load Save"),
+      React.createElement('input', { ref: fileRef, type: "file", accept: ".json", onChange: load, style: { display: "none" } }),
+      loadErr && React.createElement('p', { style: { color: "#6b3e3e", fontSize: "12px", fontFamily: "monospace", marginTop: "1rem" } }, loadErr),
+      React.createElement('p', { style: { color: "#2a2215", fontSize: "11px", fontFamily: "monospace", marginTop: "2rem" } }, "Use SAVE in-game to download progress")
+    );
     return React.createElement('div', { id: "app" },
       React.createElement('div', { id: "charbar" },
         CHARS.map(ch => React.createElement('button', {
-          key: ch.id,
-          className: "cbtn" + (char === ch.id ? " active" : ""),
+          key: ch.id, className: "cbtn" + (char === ch.id ? " active" : ""),
           style: { borderColor: char === ch.id ? ch.color : "#3a3020" },
           onClick: () => setChar(ch.id)
         }, ch.label))
       ),
       React.createElement('div', { id: "story" },
         msgs.map((msg, i) => {
-          const ch = CHARS.find(c => c.id === (msg.char || "general")) || CHARS[0];
+          const ch = CHARS.find(c => c.id === (msg.char||"general")) || CHARS[0];
           return React.createElement('div', { key: i, className: "msg-row" + (msg.role === "user" ? " user" : "") },
             msg.role === "assistant" && React.createElement('div', { className: "avatar", style: { border: "1px solid " + ch.color + "66", color: ch.color } }, ch.short),
             React.createElement('div', { className: "bubble" + (msg.role === "user" ? " user" : "") },
@@ -206,8 +180,7 @@ RULES: Narrator AND voice all characters. Present tense immersive prose. Refer t
           React.createElement('div', { className: "row-btns" },
             React.createElement('button', { className: "ibtn send", onClick: send, disabled: loading || !input.trim() }, "SEND"),
             React.createElement('button', { className: "ibtn", onClick: save }, "SAVE"),
-            React.createElement('button', { className: "ibtn", onClick: () => fileRef.current.click() }, "LOAD"),
-            React.createElement('input', { ref: fileRef, type: "file", accept: ".json", onChange: load, style: { display: "none" } })
+            React.createElement('button', { className: "ibtn", onClick: () => setScreen("title") }, "MENU")
           )
         )
       )
